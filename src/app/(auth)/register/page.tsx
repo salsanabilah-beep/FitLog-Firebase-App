@@ -91,7 +91,7 @@ export default function RegisterPage() {
                     <Input placeholder="you@example.com" {...field} />
                   </FormControl>
                   <FormMessage />
-                </FormMessage>
+                </FormItem>
               )}
             />
             <FormField
