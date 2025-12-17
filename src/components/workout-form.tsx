@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -76,7 +76,8 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
   });
   
   const isEditing = !!workoutToEdit;
-  React.useEffect(() => {
+  
+  useEffect(() => {
     if (open) {
       form.reset(
         workoutToEdit
@@ -125,7 +126,7 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
         const collectionRef = collection(db, 'users', user.uid, 'workouts');
         addDoc(collectionRef, newWorkout).catch(async (serverError) => {
           const permissionError = new FirestorePermissionError({
-            path: collectionRef.path,
+            path: `/users/${user.uid}/workouts`,
             operation: 'create',
             requestResourceData: newWorkout,
           } satisfies SecurityRuleContext);
