@@ -34,7 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
-import { EXERCISE_TYPES, getExerciseType } from '@/lib/constants';
+import { EXERCISE_TYPES } from '@/lib/constants';
 import type { Workout } from '@/lib/types';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
@@ -75,7 +75,6 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
         },
   });
   
-  // Reset form when dialog opens with new data
   const isEditing = !!workoutToEdit;
   React.useEffect(() => {
     if (open) {
@@ -101,30 +100,31 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
     setIsLoading(true);
 
     try {
+      const workoutData = {
+        ...values,
+        date: Timestamp.fromDate(values.date),
+      };
+
       if (isEditing && workoutToEdit) {
-        const workoutRef = doc(db, 'workouts', workoutToEdit.id);
-        updateDoc(workoutRef, {
-            ...values,
-            date: Timestamp.fromDate(values.date),
-        }).catch(async (serverError) => {
+        const workoutRef = doc(db, 'users', user.uid, 'workouts', workoutToEdit.id);
+        updateDoc(workoutRef, workoutData).catch(async (serverError) => {
           const permissionError = new FirestorePermissionError({
             path: workoutRef.path,
             operation: 'update',
-            requestResourceData: values,
+            requestResourceData: workoutData,
           } satisfies SecurityRuleContext);
           errorEmitter.emit('permission-error', permissionError);
         });
         toast({ title: 'Success!', description: 'Workout updated successfully.' });
       } else {
         const newWorkout = {
-          userId: user.uid,
-          ...values,
-          date: Timestamp.fromDate(values.date),
+          ...workoutData,
           createdAt: serverTimestamp(),
         };
-        addDoc(collection(db, 'workouts'), newWorkout).catch(async (serverError) => {
+        const collectionRef = collection(db, 'users', user.uid, 'workouts');
+        addDoc(collectionRef, newWorkout).catch(async (serverError) => {
           const permissionError = new FirestorePermissionError({
-            path: 'workouts',
+            path: collectionRef.path,
             operation: 'create',
             requestResourceData: newWorkout,
           } satisfies SecurityRuleContext);

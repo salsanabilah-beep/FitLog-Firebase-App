@@ -44,8 +44,7 @@ export default function HistoryPage() {
     setLoading(true);
     try {
       const q = query(
-        collection(db, 'workouts'),
-        where('userId', '==', user.uid),
+        collection(db, 'users', user.uid, 'workouts'),
         orderBy('date', 'desc')
       );
       const querySnapshot = await getDocs(q);
@@ -76,9 +75,9 @@ export default function HistoryPage() {
   };
 
   const confirmDelete = async () => {
-    if (!selectedWorkout) return;
+    if (!selectedWorkout || !user) return;
     try {
-      await deleteDoc(doc(db, 'workouts', selectedWorkout.id));
+      await deleteDoc(doc(db, 'users', user.uid, 'workouts', selectedWorkout.id));
       toast({ title: 'Success', description: 'Workout deleted.' });
       fetchWorkouts();
     } catch (error) {

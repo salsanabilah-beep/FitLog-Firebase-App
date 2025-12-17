@@ -36,8 +36,7 @@ export default function DashboardPage() {
       const weekStart = startOfWeek(today, { weekStartsOn: 1 }); // Monday
 
       const q = query(
-        collection(db, 'workouts'),
-        where('userId', '==', user.uid),
+        collection(db, 'users', user.uid, 'workouts'),
         where('date', '>=', Timestamp.fromDate(weekStart)),
         orderBy('date', 'desc')
       );
