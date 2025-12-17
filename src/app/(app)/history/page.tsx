@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { collection, query, where, orderBy, getDocs, deleteDoc, doc, Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -32,6 +33,7 @@ import { useToast } from '@/hooks/use-toast';
 export default function HistoryPage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -63,6 +65,11 @@ export default function HistoryPage() {
   useEffect(() => {
     fetchWorkouts();
   }, [fetchWorkouts]);
+
+  const handleFormSubmit = () => {
+    // Instead of just refetching, we reload the page.
+    window.location.reload();
+  };
 
   const handleEdit = (workout: Workout) => {
     setSelectedWorkout(workout);
@@ -160,7 +167,7 @@ export default function HistoryPage() {
       <WorkoutForm 
         open={isFormOpen} 
         onOpenChange={setIsFormOpen} 
-        onFormSubmit={fetchWorkouts}
+        onFormSubmit={handleFormSubmit}
         workoutToEdit={selectedWorkout}
       />
       <DeleteWorkoutDialog
