@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { addDoc, collection, doc, serverTimestamp, updateDoc, Timestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
 import { CalendarIcon, Loader2 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format }s from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -103,30 +103,30 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
     const workoutData = {
       ...values,
       date: Timestamp.fromDate(values.date),
+      userId: user.uid,
     };
 
     if (isEditing && workoutToEdit) {
-      try {
-        const workoutRef = doc(db, 'users', user.uid, 'workouts', workoutToEdit.id);
-        await updateDoc(workoutRef, workoutData);
-        toast({ title: 'Success!', description: 'Workout updated successfully.' });
-        onFormSubmit();
-        onOpenChange(false);
-      } catch (serverError: any) {
-        const permissionError = new FirestorePermissionError({
-          path: `/users/${user.uid}/workouts/${workoutToEdit.id}`,
-          operation: 'update',
-          requestResourceData: workoutData,
-        } satisfies SecurityRuleContext);
-        errorEmitter.emit('permission-error', permissionError);
-      } finally {
-        setIsLoading(false);
-      }
+        try {
+            const workoutRef = doc(db, 'users', user.uid, 'workouts', workoutToEdit.id);
+            await updateDoc(workoutRef, workoutData);
+            toast({ title: 'Success!', description: 'Workout updated successfully.' });
+            onFormSubmit();
+            onOpenChange(false);
+        } catch (serverError: any) {
+            const permissionError = new FirestorePermissionError({
+            path: `/users/${user.uid}/workouts/${workoutToEdit.id}`,
+            operation: 'update',
+            requestResourceData: workoutData,
+            } satisfies SecurityRuleContext);
+            errorEmitter.emit('permission-error', permissionError);
+        } finally {
+            setIsLoading(false);
+        }
     } else {
       try {
         const newWorkout = {
           ...workoutData,
-          userId: user.uid,
           createdAt: serverTimestamp(),
         };
         const collectionRef = collection(db, 'users', user.uid, 'workouts');
