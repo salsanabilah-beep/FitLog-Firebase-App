@@ -103,7 +103,6 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
     const workoutData = {
       ...values,
       date: Timestamp.fromDate(values.date),
-      userId: user.uid,
     };
 
     if (isEditing && workoutToEdit) {
@@ -127,6 +126,7 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
       try {
         const newWorkout = {
           ...workoutData,
+          userId: user.uid,
           createdAt: serverTimestamp(),
         };
         const collectionRef = collection(db, 'users', user.uid, 'workouts');
@@ -149,6 +149,12 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
       }
     }
   }
+
+  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    if (e.target.value === '0') {
+      e.target.value = '';
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -199,7 +205,7 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
                   <FormItem>
                     <FormLabel>Duration (min)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="30" {...field} />
+                      <Input type="number" placeholder="30" {...field} onFocus={handleFocus} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -212,7 +218,7 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
                   <FormItem>
                     <FormLabel>Calories Burned</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="250" {...field} />
+                      <Input type="number" placeholder="250" {...field} onFocus={handleFocus} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
