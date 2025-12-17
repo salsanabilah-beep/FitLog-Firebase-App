@@ -16,9 +16,6 @@ function throwError(error: Error) {
 export function FirebaseErrorListener() {
   useEffect(() => {
     const handlePermissionError = (error: Error) => {
-      console.error(
-        'Caught a Firestore permission error. This will be displayed in the Next.js error overlay.'
-      );
       throwError(error);
     };
 
