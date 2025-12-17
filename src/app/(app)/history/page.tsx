@@ -27,7 +27,7 @@ import { getExerciseType } from '@/lib/constants';
 import { WorkoutForm } from '@/components/workout-form';
 import { DeleteWorkoutDialog } from '@/components/delete-workout-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 export default function HistoryPage() {
   const { user } = useAuth();
