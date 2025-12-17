@@ -119,6 +119,7 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
       } else {
         const newWorkout = {
           ...workoutData,
+          userId: user.uid,
           createdAt: serverTimestamp(),
         };
         const collectionRef = collection(db, 'users', user.uid, 'workouts');
