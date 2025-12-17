@@ -36,6 +36,8 @@ import { db } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 import { EXERCISE_TYPES, getExerciseType } from '@/lib/constants';
 import type { Workout } from '@/lib/types';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 const formSchema = z.object({
   exerciseType: z.string().min(1, { message: 'Please select an exercise type.' }),
@@ -97,32 +99,46 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
       return;
     }
     setIsLoading(true);
+
     try {
       if (isEditing && workoutToEdit) {
-        // Update existing workout
         const workoutRef = doc(db, 'workouts', workoutToEdit.id);
-        await updateDoc(workoutRef, {
+        updateDoc(workoutRef, {
             ...values,
             date: Timestamp.fromDate(values.date),
+        }).catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: workoutRef.path,
+            operation: 'update',
+            requestResourceData: values,
+          } satisfies SecurityRuleContext);
+          errorEmitter.emit('permission-error', permissionError);
         });
         toast({ title: 'Success!', description: 'Workout updated successfully.' });
       } else {
-        // Add new workout
-        await addDoc(collection(db, 'workouts'), {
+        const newWorkout = {
           userId: user.uid,
           ...values,
           date: Timestamp.fromDate(values.date),
           createdAt: serverTimestamp(),
+        };
+        addDoc(collection(db, 'workouts'), newWorkout).catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: 'workouts',
+            operation: 'create',
+            requestResourceData: newWorkout,
+          } satisfies SecurityRuleContext);
+          errorEmitter.emit('permission-error', permissionError);
         });
         toast({ title: 'Success!', description: 'New workout logged.' });
       }
       onFormSubmit();
       onOpenChange(false);
     } catch (error) {
-      console.error("Error saving workout: ", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to save workout.' });
+        console.error("Error saving workout: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Failed to save workout.' });
     } finally {
-      setIsLoading(false);
+        setIsLoading(false);
     }
   }
 
