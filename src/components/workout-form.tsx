@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -100,24 +100,30 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
     }
     setIsLoading(true);
 
-    try {
-      const workoutData = {
-        ...values,
-        date: Timestamp.fromDate(values.date),
-      };
+    const workoutData = {
+      ...values,
+      date: Timestamp.fromDate(values.date),
+    };
 
-      if (isEditing && workoutToEdit) {
+    if (isEditing && workoutToEdit) {
+      try {
         const workoutRef = doc(db, 'users', user.uid, 'workouts', workoutToEdit.id);
-        updateDoc(workoutRef, workoutData).catch(async (serverError) => {
-          const permissionError = new FirestorePermissionError({
-            path: workoutRef.path,
-            operation: 'update',
-            requestResourceData: workoutData,
-          } satisfies SecurityRuleContext);
-          errorEmitter.emit('permission-error', permissionError);
-        });
+        await updateDoc(workoutRef, workoutData);
         toast({ title: 'Success!', description: 'Workout updated successfully.' });
-      } else {
+        onFormSubmit();
+        onOpenChange(false);
+      } catch (serverError: any) {
+        const permissionError = new FirestorePermissionError({
+          path: `/users/${user.uid}/workouts/${workoutToEdit.id}`,
+          operation: 'update',
+          requestResourceData: workoutData,
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      try {
         const newWorkout = {
           ...workoutData,
           userId: user.uid,
@@ -133,14 +139,14 @@ export function WorkoutForm({ open, onOpenChange, onFormSubmit, workoutToEdit }:
           errorEmitter.emit('permission-error', permissionError);
         });
         toast({ title: 'Success!', description: 'New workout logged.' });
+        onFormSubmit();
+        onOpenChange(false);
+      } catch (error) {
+          console.error("Error saving workout: ", error);
+          toast({ variant: 'destructive', title: 'Error', description: 'Failed to save workout.' });
+      } finally {
+          setIsLoading(false);
       }
-      onFormSubmit();
-      onOpenChange(false);
-    } catch (error) {
-        console.error("Error saving workout: ", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Failed to save workout.' });
-    } finally {
-        setIsLoading(false);
     }
   }
 
