@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 interface AuthContextType {
@@ -20,8 +21,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // User is signed in, see docs for a list of available properties
+        // https://firebase.google.com/docs/reference/js/firebase.User
+        const userRef = doc(db, 'users', user.uid);
+        try {
+            await setDoc(userRef, { 
+              id: user.uid, 
+              createdAt: serverTimestamp() 
+            }, { merge: true });
+        } catch (error) {
+            console.error("Error creating user document:", error);
+        }
+        setUser(user);
+      } else {
+        // User is signed out
+        setUser(null);
+      }
       setLoading(false);
     });
 
