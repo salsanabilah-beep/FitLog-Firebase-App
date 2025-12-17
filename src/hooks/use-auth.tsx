@@ -28,7 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const userRef = doc(db, 'users', user.uid);
         try {
             await setDoc(userRef, { 
-              id: user.uid, 
+              id: user.uid,
+              email: user.email,
               createdAt: serverTimestamp() 
             }, { merge: true });
         } catch (error) {
